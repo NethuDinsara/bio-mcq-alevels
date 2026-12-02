@@ -6,6 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta name="theme-color" content="#064e3b">
   <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Noto+Sans+Sinhala:wght@400;500;600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
     :root {
       --primary: #059669;
@@ -307,6 +308,55 @@
     }
     .toast.show { transform: translateX(-50%) translateY(0); }
 
+    /* ---------- AUTH + DAILY STREAK ---------- */
+    .auth-panel {
+      width: 100%; max-width: 340px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 18px; padding: 20px; animation: viewIn .4s ease both;
+    }
+    .auth-panel p { color: #cbd5e1; font-size: .9rem; margin-bottom: 14px; line-height: 1.6; }
+    #g-btn { display: flex; justify-content: center; min-height: 44px; }
+    .auth-note { font-size: .75rem; color: #fca5a5; margin-top: 10px; }
+    .auth-note:empty { display: none; }
+    .guest-link { margin-top: 14px; background: none; border: none; color: #94a3b8; font-size: .78rem; text-decoration: underline; cursor: pointer; }
+    #signed-area { width: 100%; flex-direction: column; align-items: center; }
+    .user-chip {
+      display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12);
+      border-radius: 40px; padding: 6px 8px 6px 6px; margin-bottom: 18px; max-width: 100%; animation: viewIn .4s ease both;
+    }
+    .user-chip img, .user-chip .avatar { width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0; }
+    .user-chip .avatar { background: var(--primary); display: flex; align-items: center; justify-content: center; font-weight: 700; color: #fff; }
+    .user-chip .uname { display: block; font-size: .85rem; font-weight: 600; text-align: left; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 170px; }
+    .user-chip .sync { display: block; font-size: .68rem; color: #94a3b8; text-align: left; }
+    .signout { background: rgba(255,255,255,.1); border: none; color: #cbd5e1; font-size: .72rem; padding: 6px 10px; border-radius: 20px; cursor: pointer; white-space: nowrap; }
+    .signout:hover { background: rgba(255,255,255,.18); }
+
+    .day-card {
+      width: 100%; max-width: 340px; text-align: left; margin-bottom: 18px; padding: 14px 16px; border-radius: 18px;
+      background: linear-gradient(135deg, rgba(251,146,60,.16), rgba(253,224,71,.08)); border: 1px solid rgba(251,146,60,.4);
+    }
+    .day-top { display: flex; align-items: center; gap: 12px; }
+    .flame { font-size: 2.1rem; filter: grayscale(1); opacity: .45; transition: all .3s; }
+    .flame.lit { filter: none; opacity: 1; animation: flick 1.6s ease-in-out infinite; }
+    @keyframes flick { 50% { transform: scale(1.12) rotate(-4deg); } }
+    .day-top b { font-family: 'Inter', sans-serif; font-size: 1.6rem; color: #fdba74; line-height: 1; }
+    .day-top small { display: block; color: #cbd5e1; font-size: .76rem; margin-top: 3px; }
+    .goal-bar { height: 8px; background: rgba(255,255,255,.12); border-radius: 6px; margin: 12px 0 6px; overflow: hidden; }
+    .goal-bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #fb923c, #fde047); border-radius: 6px; transition: width .6s ease; }
+    .goal-txt { font-size: .76rem; color: #e2e8f0; display: flex; justify-content: space-between; gap: 8px; }
+    .goal-txt .hint { color: #fdba74; text-align: right; }
+    .week { display: flex; justify-content: space-between; margin-top: 12px; }
+    .week div { text-align: center; font-size: .62rem; color: #94a3b8; }
+    .week span {
+      display: flex; width: 28px; height: 28px; border-radius: 50%; align-items: center; justify-content: center;
+      margin: 0 auto 4px; background: rgba(255,255,255,.08); font-size: .72rem; color: #cbd5e1; box-sizing: border-box;
+    }
+    .week span.part { border: 2px solid #fb923c; }
+    .week span.done { background: #fb923c; color: #fff; }
+    .week span.today { outline: 2px solid #fde047; outline-offset: 2px; }
+
+    .pill.day { background: #fff7ed; color: #9a3412; transition: background .3s; }
+    .pill.day.met { background: #fde047; color: #000; }
+
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
   </style>
 </head>
@@ -332,13 +382,44 @@
         <h1 class="biolesi-logo">BIOLESI.LK</h1>
         <p class="brand-subtitle">අ.පො.ස. උසස් පෙළ ජීව විද්‍යාව</p>
         <div class="badge-highlight">1,700+ සම්පත් පොත් MCQs Question Bank</div>
-        <div class="home-stats">
-          <div class="stat-chip"><b id="st-done">0</b><small>කළ ප්‍රශ්න</small></div>
-          <div class="stat-chip"><b id="st-acc">–</b><small>නිවැරදි %</small></div>
-          <div class="stat-chip"><b id="st-best">0</b><small>හොඳම streak 🔥</small></div>
+
+        <!-- not signed in -->
+        <div id="auth-panel" class="auth-panel" style="display:none;">
+          <p>ඔබේ ප්‍රගතිය සහ දෛනික 🔥 streak එක සුරැකීමට Google ගිණුමෙන් පිවිසෙන්න</p>
+          <div id="g-btn"></div>
+          <div id="auth-note" class="auth-note"></div>
+          <button class="guest-link" onclick="continueAsGuest()">ගිණුමක් නැතිව ඉදිරියට (මෙම උපාංගයේ පමණක් සුරැකේ)</button>
         </div>
-        <button class="home-start-btn" onclick="goToUnits()">ඉදිරියට යන්න &rarr;</button>
-        <button id="btn-resume" class="home-secondary" onclick="resumeLast()"></button>
+
+        <!-- signed in -->
+        <div id="signed-area" style="display:none;">
+          <div class="user-chip">
+            <span id="u-avatar"></span>
+            <div style="min-width:0;"><span class="uname" id="u-name"></span><span class="sync" id="u-sync"></span></div>
+            <button class="signout" id="btn-signout" onclick="signOut()">ඉවත් වන්න</button>
+          </div>
+
+          <div class="day-card">
+            <div class="day-top">
+              <span class="flame" id="flame">🔥</span>
+              <div>
+                <b id="day-streak">0</b>
+                <small>දින streak · හොඳම දින <span id="day-best">0</span></small>
+              </div>
+            </div>
+            <div class="goal-bar"><i id="goal-fill"></i></div>
+            <div class="goal-txt"><span id="goal-txt">අද ප්‍රශ්න 0/5</span><span class="hint" id="goal-hint"></span></div>
+            <div class="week" id="week"></div>
+          </div>
+
+          <div class="home-stats">
+            <div class="stat-chip"><b id="st-done">0</b><small>කළ ප්‍රශ්න</small></div>
+            <div class="stat-chip"><b id="st-acc">–</b><small>නිවැරදි %</small></div>
+            <div class="stat-chip"><b id="st-best">0</b><small>අඛණ්ඩ නිවැරදි ⚡</small></div>
+          </div>
+          <button class="home-start-btn" onclick="goToUnits()">ඉදිරියට යන්න &rarr;</button>
+          <button id="btn-resume" class="home-secondary" onclick="resumeLast()"></button>
+        </div>
       </div>
     </div>
 
@@ -374,7 +455,8 @@
       <div class="bar-bg"><div id="bar-fill" class="bar-fill"></div></div>
       <div class="quiz-stats" id="quiz-stats" style="display:none;">
         <span class="pill score">✅ <span id="pill-score">0</span></span>
-        <span class="pill streak" id="pill-streak">🔥 <span id="pill-streak-n">0</span></span>
+        <span class="pill day" id="pill-day">🔥 අද <span id="pill-day-n">0</span>/5</span>
+        <span class="pill streak" id="pill-streak">⚡ <span id="pill-streak-n">0</span></span>
         <span class="pill">⏱ <span id="pill-time">0:00</span></span>
         <span class="pill flagbtn" id="pill-flag" onclick="toggleFlag()">🔖 සලකුණු කරන්න</span>
       </div>
@@ -419,6 +501,8 @@
 
   <script>
     const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwWVD3ie89ixhxst7dlZunYwjhLWMThR5t3ENLiMPc0p1yk-ehBe_YyPLlNFKNBJos/exec";
+    // Paste your OAuth Web client ID here (Google Cloud Console -> APIs & Services -> Credentials)
+    const GOOGLE_CLIENT_ID = "207606022057-cmkbvf4egomnh6ij82qcrvq8lqdcfvam.apps.googleusercontent.com";
 
     const unitsList = [
       { no: 1, title: "ඒකකය 01: ජීව විද්‍යාව හඳුන්වා දීම" },
@@ -457,8 +541,231 @@
       set(k, v) { try { localStorage.setItem('biolesi_' + k, JSON.stringify(v)); } catch (e) {} }
     };
     let settings = store.get('settings', { shuffle: false, sound: true });
-    let stats = store.get('stats', { done: 0, correct: 0, bestStreak: 0 });
-    let best = store.get('best', {}); // key "unit|subtopic" -> best %
+
+    // ---------- per-user progress ----------
+    // prog = { stats:{done,correct,bestStreak}, best:{"unit|subtopic":%}, last:{unitNo,subtopic}, days:{"YYYY-MM-DD":count}, bestDay }
+    let session = store.get('session', null); // {sub,name,email,picture,credential,exp} or {guest:true}
+    let uid = null, prog = null, stats = null, best = null;
+
+    function blankProg() { return { stats: { done: 0, correct: 0, bestStreak: 0 }, best: {}, last: null, days: {}, bestDay: 0 }; }
+    function loadProfile(id) {
+      uid = id;
+      const saved = store.get('prog_' + id, null);
+      prog = Object.assign(blankProg(), saved || {});
+      prog.stats = Object.assign(blankProg().stats, prog.stats);
+      stats = prog.stats; best = prog.best;
+    }
+    function saveProg() {
+      if (!uid) return;
+      prog.bestDay = Math.max(prog.bestDay || 0, dayStreak());
+      store.set('prog_' + uid, prog);
+      scheduleCloudPush();
+    }
+    function mergeProg(a, b) {
+      const m = blankProg();
+      ['done', 'correct', 'bestStreak'].forEach(k => m.stats[k] = Math.max((a.stats && a.stats[k]) || 0, (b.stats && b.stats[k]) || 0));
+      [a.best || {}, b.best || {}].forEach(src => Object.keys(src).forEach(k => m.best[k] = Math.max(m.best[k] ?? -1, src[k])));
+      [a.days || {}, b.days || {}].forEach(src => Object.keys(src).forEach(k => m.days[k] = Math.max(m.days[k] || 0, src[k])));
+      m.last = a.last || b.last || null;
+      m.bestDay = Math.max(a.bestDay || 0, b.bestDay || 0);
+      return m;
+    }
+
+    // ---------- daily streak (DAILY_GOAL questions per day) ----------
+    const DAILY_GOAL = 5;
+    const WEEKDAYS = ['ඉරු', 'සඳු', 'අඟ', 'බදා', 'බ්‍රහ', 'සිකු', 'සෙන'];
+    function dkey(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+    function todayCount() { return prog ? (prog.days[dkey(new Date())] || 0) : 0; }
+    function dayStreak() {
+      if (!prog) return 0;
+      const d = new Date(); let s = 0;
+      if ((prog.days[dkey(d)] || 0) < DAILY_GOAL) d.setDate(d.getDate() - 1); // today not done yet -> streak still alive from yesterday
+      while ((prog.days[dkey(d)] || 0) >= DAILY_GOAL) { s++; d.setDate(d.getDate() - 1); }
+      return s;
+    }
+    function recordAttempt() {
+      const k = dkey(new Date());
+      prog.days[k] = (prog.days[k] || 0) + 1;
+      if (prog.days[k] === DAILY_GOAL) {
+        const s = dayStreak();
+        setTimeout(() => { toast(`🔥 අද ඉලක්කය සපුරා ඇත! දින ${s} streak`); confetti(); }, 500);
+      }
+      updateDayPill();
+    }
+    function updateDayPill() {
+      const n = todayCount();
+      document.getElementById('pill-day-n').textContent = Math.min(n, 999);
+      document.getElementById('pill-day').classList.toggle('met', n >= DAILY_GOAL);
+    }
+    function renderDayCard() {
+      const s = dayStreak(), n = todayCount();
+      document.getElementById('day-streak').textContent = s;
+      document.getElementById('day-best').textContent = Math.max(prog.bestDay || 0, s);
+      document.getElementById('flame').classList.toggle('lit', n >= DAILY_GOAL);
+      document.getElementById('goal-fill').style.width = Math.min(100, n / DAILY_GOAL * 100) + '%';
+      document.getElementById('goal-txt').textContent = `අද ප්‍රශ්න ${Math.min(n, DAILY_GOAL)}/${DAILY_GOAL}` + (n > DAILY_GOAL ? ` (+${n - DAILY_GOAL})` : '');
+      document.getElementById('goal-hint').textContent =
+        n >= DAILY_GOAL ? '✓ අද ඉලක්කය සපුරා ඇත!' :
+        s > 0 ? `streak රැකීමට තව ${DAILY_GOAL - n}ක්` : `තව ${DAILY_GOAL - n}ක් කර streak අරඹන්න`;
+      const week = [];
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date(); d.setDate(d.getDate() - i);
+        const c = prog.days[dkey(d)] || 0;
+        const cls = (c >= DAILY_GOAL ? 'done' : c > 0 ? 'part' : '') + (i === 0 ? ' today' : '');
+        week.push(`<div><span class="${cls}">${c >= DAILY_GOAL ? '✓' : d.getDate()}</span>${WEEKDAYS[d.getDay()]}</div>`);
+      }
+      document.getElementById('week').innerHTML = week.join('');
+    }
+
+    // ---------- Google sign-in ----------
+    let gReady = false, lastPrompt = 0;
+    function googleConfigured() { return GOOGLE_CLIENT_ID && !GOOGLE_CLIENT_ID.startsWith('YOUR_'); }
+    function authNote(msg) { document.getElementById('auth-note').textContent = msg; }
+    function parseJwt(t) {
+      try {
+        const b = t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+        const json = decodeURIComponent(atob(b).split('').map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)).join(''));
+        return JSON.parse(json);
+      } catch (e) { return null; }
+    }
+    function tokenValid() { return !!(session && session.credential && session.exp * 1000 > Date.now() + 60000); }
+
+    function initGoogle(tries = 0) {
+      if (!googleConfigured()) { authNote('Google පිවිසුම තවම සකසා නැත (GOOGLE_CLIENT_ID).'); return; }
+      if (!(window.google && google.accounts && google.accounts.id)) {
+        if (tries < 50) setTimeout(() => initGoogle(tries + 1), 200);
+        else authNote('Google පිවිසුම පූරණය කළ නොහැකි විය. අන්තර්ජාල සම්බන්ධතාවය පරීක්ෂා කරන්න.');
+        return;
+      }
+      google.accounts.id.initialize({
+        client_id: GOOGLE_CLIENT_ID,
+        callback: onCredential,
+        auto_select: true,
+        cancel_on_tap_outside: true,
+        use_fedcm_for_prompt: true
+      });
+      gReady = true;
+      if (!session) { renderGoogleButton(); google.accounts.id.prompt(); }
+      else if (!session.guest && !tokenValid()) refreshToken(); // quietly get a fresh token for cloud sync
+    }
+    function refreshToken() {
+      if (!gReady || Date.now() - lastPrompt < 10 * 60 * 1000) return;
+      lastPrompt = Date.now();
+      google.accounts.id.prompt();
+    }
+    function renderGoogleButton() {
+      if (!gReady) return;
+      const el = document.getElementById('g-btn');
+      el.innerHTML = '';
+      google.accounts.id.renderButton(el, { theme: 'filled_black', size: 'large', shape: 'pill', text: 'signin_with', width: 280 });
+    }
+    function onCredential(resp) {
+      const p = parseJwt(resp.credential);
+      if (!p || !p.sub) { toast('පිවිසීම අසාර්ථකයි. නැවත උත්සාහ කරන්න.'); return; }
+      const switching = !session || session.guest || session.sub !== p.sub;
+      session = { sub: p.sub, name: p.name || p.email, email: p.email, picture: p.picture || '', credential: resp.credential, exp: p.exp };
+      store.set('session', session);
+      if (switching) {
+        loadProfile('g_' + p.sub);
+        toast(`👋 ආයුබෝවන්, ${(p.given_name || p.name || '').split(' ')[0]}!`);
+      }
+      renderAuth();
+      cloudPull();
+    }
+    function continueAsGuest() {
+      session = { guest: true };
+      store.set('session', session);
+      loadProfile('guest');
+      renderAuth();
+    }
+    function signOut() {
+      if (session && !session.guest) {
+        cloudPush();
+        if (gReady) google.accounts.id.disableAutoSelect();
+      }
+      session = null; uid = null; prog = null;
+      store.set('session', null);
+      renderAuth();
+    }
+    function renderAuth() {
+      const signed = !!session;
+      document.getElementById('auth-panel').style.display = signed ? 'none' : 'block';
+      document.getElementById('signed-area').style.display = signed ? 'flex' : 'none';
+      if (!signed) { renderGoogleButton(); return; }
+      const av = document.getElementById('u-avatar');
+      av.innerHTML = '';
+      if (session.picture) {
+        const img = document.createElement('img');
+        img.src = session.picture; img.alt = ''; img.referrerPolicy = 'no-referrer';
+        av.appendChild(img);
+      } else {
+        const d = document.createElement('div');
+        d.className = 'avatar';
+        d.textContent = session.guest ? '👤' : (session.name || '?').charAt(0).toUpperCase();
+        av.appendChild(d);
+      }
+      document.getElementById('u-name').textContent = session.guest ? 'අමුත්තා (Guest)' : session.name;
+      document.getElementById('btn-signout').textContent = session.guest ? 'Google පිවිසුම' : 'ඉවත් වන්න';
+      setSync(session.guest ? 'guest' : syncState);
+      renderHomeStats();
+    }
+
+    // ---------- cloud sync to Google Sheet (Apps Script doPost) ----------
+    let pushTimer = null, syncState = 'local';
+    const SYNC_LABEL = {
+      guest: '📱 මෙම උපාංගයේ පමණක් සුරැකේ',
+      busy: '⏳ සමමුහුර්ත වෙමින්...',
+      ok: '☁️ ඔබේ ගිණුමට සුරැකී ඇත',
+      local: '📱 දැනට මෙම උපාංගයේ සුරැකේ'
+    };
+    function setSync(s) {
+      syncState = s;
+      const el = document.getElementById('u-sync');
+      if (el) el.textContent = SYNC_LABEL[s] || '';
+    }
+    function postApi(body) {
+      return fetch(WEB_APP_URL, {
+        method: 'POST', redirect: 'follow', keepalive: true,
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // "simple" request -> no CORS preflight for Apps Script
+        body: JSON.stringify(body)
+      }).then(r => r.json());
+    }
+    function cloudPull() {
+      if (!session || session.guest) return;
+      if (!tokenValid()) { setSync('local'); refreshToken(); return; }
+      setSync('busy');
+      postApi({ action: 'getProgress', idToken: session.credential })
+        .then(r => {
+          if (!r || !r.ok) throw new Error(r && r.error);
+          if (r.progress) {
+            prog = mergeProg(prog, r.progress);
+            stats = prog.stats; best = prog.best;
+            store.set('prog_' + uid, prog);
+          }
+          setSync('ok');
+          if (currentScreen === 'view-home') renderHomeStats();
+          cloudPush();
+        })
+        .catch(() => setSync('local'));
+    }
+    function scheduleCloudPush() {
+      if (!session || session.guest) return;
+      clearTimeout(pushTimer);
+      pushTimer = setTimeout(cloudPush, 4000);
+    }
+    function cloudPush() {
+      clearTimeout(pushTimer); pushTimer = null;
+      if (!session || session.guest || !prog) return;
+      if (!tokenValid()) { setSync('local'); refreshToken(); return; }
+      const summary = {
+        dayStreak: dayStreak(), today: todayCount(), done: stats.done,
+        accuracy: stats.done ? Math.round(stats.correct / stats.done * 100) : 0
+      };
+      postApi({ action: 'saveProgress', idToken: session.credential, progress: prog, summary })
+        .then(r => setSync(r && r.ok ? 'ok' : 'local'))
+        .catch(() => setSync('local'));
+    }
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && pushTimer) cloudPush(); });
 
     function esc(s) {
       return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -494,10 +801,12 @@
 
     // ---------- home ----------
     function renderHomeStats() {
+      if (!prog) return;
       document.getElementById('st-done').textContent = stats.done;
       document.getElementById('st-acc').textContent = stats.done ? Math.round(stats.correct / stats.done * 100) + '%' : '–';
       document.getElementById('st-best').textContent = stats.bestStreak;
-      const last = store.get('last', null);
+      renderDayCard();
+      const last = prog.last;
       const b = document.getElementById('btn-resume');
       if (last && last.unitNo) {
         b.style.display = 'inline-block';
@@ -505,7 +814,7 @@
       } else b.style.display = 'none';
     }
     function resumeLast() {
-      const last = store.get('last', null);
+      const last = prog && prog.last;
       if (!last) return;
       const u = unitsList.find(x => x.no === last.unitNo);
       activeUnitNo = last.unitNo; activeUnitTitle = u ? u.title : '';
@@ -522,6 +831,7 @@
 
     // ---------- units ----------
     function goToUnits() {
+      if (!session) { goToHome(); return; }
       stopTimer();
       document.getElementById('main-header').style.display = 'flex';
       document.getElementById('top-title').innerText = "උසස් පෙළ ජීව විද්‍යාව";
@@ -680,7 +990,8 @@
 
     function startQuizWithFilter(subtopic, displaySubName) {
       activeSubtopic = subtopic;
-      store.set('last', { unitNo: activeUnitNo, subtopic });
+      prog.last = { unitNo: activeUnitNo, subtopic };
+      saveProg();
       document.getElementById('top-title').innerText = displaySubName;
       document.getElementById('btn-back-nav').innerHTML = "&larr; උපමාතෘකා";
       switchView('view-quiz');
@@ -734,6 +1045,7 @@
       document.getElementById('pill-score').textContent = `${correctCount}/${results.filter(Boolean).length}`;
       document.getElementById('pill-streak-n').textContent = streak;
       document.getElementById('pill-flag').classList.toggle('on', flagged.has(qIndex));
+      updateDayPill();
     }
 
     function showCurrentQuestion() {
@@ -806,7 +1118,8 @@
 
       results[qIndex] = ok ? 'ok' : (isSkip ? 'skip' : 'no');
       stats.done++; if (ok) stats.correct++;
-      store.set('stats', stats);
+      if (!isSkip) recordAttempt(); // only real attempts count toward the daily goal
+      saveProg();
 
       const exp = document.getElementById('exp-box');
       const head = ok ? '<span class="exp-title ok">✓ නිවැරදියි!</span>'
@@ -880,7 +1193,7 @@
       // save best only for full rounds of the original set
       if (total === allQuestions.length) {
         const key = activeUnitNo + '|' + activeSubtopic;
-        if (best[key] === undefined || pct > best[key]) { best[key] = pct; store.set('best', best); }
+        if (best[key] === undefined || pct > best[key]) { best[key] = pct; saveProg(); }
       }
 
       const ring = document.getElementById('ring-fg');
@@ -960,7 +1273,10 @@
     history.pushState(null, '');
 
     paintToggles();
-    renderHomeStats();
+    if (session) loadProfile(session.guest ? 'guest' : 'g_' + session.sub);
+    renderAuth();
+    initGoogle();
+    if (session && !session.guest) cloudPull();
   </script>
 </body>
 </html>
