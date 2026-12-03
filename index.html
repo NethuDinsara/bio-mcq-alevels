@@ -203,6 +203,59 @@
     .badge-strip .icons { font-size: 1.25rem; letter-spacing: 2px; white-space: nowrap; overflow: hidden; }
     .badge-strip .cnt { font-size: .78rem; color: #fde047; font-weight: 700; white-space: nowrap; }
 
+    /* ---------- TABS + NEW HOME ---------- */
+    .app-card.has-tabs .page-view { padding-bottom: 96px; }
+    .tabbar {
+      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 640px; z-index: 60;
+      display: flex; background: rgba(15,23,42,.97); border-top: 1px solid rgba(255,255,255,.1);
+      padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    }
+    .tabbar button {
+      flex: 1; background: none; border: none; color: #94a3b8; font-size: .7rem; font-weight: 600; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 0; border-radius: 12px; transition: color .2s, background .2s;
+    }
+    .tabbar button span { font-size: 1.35rem; filter: grayscale(.6); opacity: .75; transition: all .2s; }
+    .tabbar button.on { color: #fde047; background: rgba(253,224,71,.08); }
+    .tabbar button.on span { filter: none; opacity: 1; transform: translateY(-2px) scale(1.1); }
+
+    #view-home:not(.signed-out) .biolesi-logo { font-size: 1.9rem; -webkit-text-stroke: 2px #000; margin-bottom: 14px; }
+    .topbar { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+    .tb-av img, .tb-av .avatar { width: 40px; height: 40px; border-radius: 50%; display: flex; }
+    .tb-av .avatar { background: var(--primary); align-items: center; justify-content: center; font-weight: 700; color: #fff; }
+    .tb-hi { text-align: left; min-width: 0; flex: 1; }
+    .tb-hi small { display: block; font-size: .74rem; color: #94a3b8; }
+    .tb-hi b { display: block; font-size: 1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tb-chip {
+      border: 1px solid rgba(255,255,255,.15); background: rgba(255,255,255,.07); color: #fff; border-radius: 20px;
+      padding: 7px 11px; font-weight: 800; font-size: .85rem; font-family: 'Inter', sans-serif; cursor: pointer; white-space: nowrap;
+    }
+    .tb-chip.fire { color: #fdba74; }
+    .tb-chip.fire.lit { background: linear-gradient(135deg, #fb923c, #f97316); color: #fff; border-color: transparent; }
+    .tb-chip.xp { color: #fde047; }
+
+    .hero {
+      background: linear-gradient(160deg, rgba(16,185,129,.16), rgba(251,146,60,.10)); border: 1px solid rgba(255,255,255,.12);
+      border-radius: 24px; padding: 18px 16px 20px;
+    }
+    .hero-top { display: flex; align-items: center; gap: 16px; margin-bottom: 18px; text-align: left; }
+    .ring-sm { position: relative; width: 104px; height: 104px; flex-shrink: 0; }
+    .ring-sm svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+    .ring-sm .rb { fill: none; stroke: rgba(255,255,255,.12); stroke-width: 10; }
+    .ring-sm .rf { fill: none; stroke: #fb923c; stroke-width: 10; stroke-linecap: round; transition: stroke-dashoffset 1s cubic-bezier(.22,1,.36,1); }
+    .ring-in { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .ring-in .flame { font-size: 1.8rem; }
+    .ring-in b { font-family: 'Inter', sans-serif; font-size: 1rem; color: #fff; }
+    .hero-txt b { display: block; font-size: 1.1rem; margin-bottom: 4px; }
+    .hero-txt small { display: block; font-size: .82rem; color: #cbd5e1; line-height: 1.5; }
+    .hero-lv { display: inline-block; margin-top: 8px; font-size: .72rem; font-weight: 700; color: #6ee7b7; background: rgba(16,185,129,.15); padding: 3px 10px; border-radius: 12px; }
+    .hero .home-start-btn { max-width: none; }
+    .sec-title { text-align: left; font-size: .85rem; font-weight: 700; color: #94a3b8; margin: 24px 0 -8px; letter-spacing: .3px; }
+
+    .dark-view { background: radial-gradient(circle at top, #1e293b 0%, #0f172a 70%); color: #fff; text-align: center; align-items: center; min-height: 100vh; padding-top: 30px; }
+    .set-row { display: flex; justify-content: center; margin-top: 14px; }
+    .toggle-chip.dark { background: rgba(255,255,255,.07); border-color: rgba(255,255,255,.2); color: #e2e8f0; }
+    .toggle-chip.dark.on { background: rgba(16,185,129,.2); border-color: var(--primary-light); color: #a7f3d0; }
+
     /* ---------- LISTS ---------- */
     .list-head h3 { font-size: 1.1rem; margin-bottom: 4px; }
     .list-head p { font-size: 0.85rem; color: var(--muted); margin-bottom: 12px; }
@@ -440,14 +493,48 @@
 
         <!-- signed in -->
         <div id="signed-area" style="display:none;">
-          <div class="user-chip">
+          <div class="topbar col">
+            <span class="tb-av" id="u-avatar-h"></span>
+            <div class="tb-hi"><small id="greet-time"></small><b id="hi-name"></b></div>
+            <button class="tb-chip fire" id="chip-streak" onclick="openProfile()">🔥 0</button>
+            <button class="tb-chip xp" id="chip-xp" onclick="openProfile()">⚡ 0</button>
+          </div>
+
+          <div class="hero col">
+            <div class="hero-top">
+              <div class="ring-sm">
+                <svg viewBox="0 0 120 120"><circle class="rb" cx="60" cy="60" r="52"/><circle id="goal-ring" class="rf" cx="60" cy="60" r="52" stroke-dasharray="327" stroke-dashoffset="327"/></svg>
+                <div class="ring-in"><span id="hero-flame" class="flame">🔥</span><b id="hero-count">0/5</b></div>
+              </div>
+              <div class="hero-txt">
+                <b id="hero-title">අද ඉලක්කය</b>
+                <small id="hero-hint"></small>
+                <span class="hero-lv" id="hero-lv"></span>
+              </div>
+            </div>
+            <button class="home-start-btn" onclick="startQuick()">▶ ඉක්මන් රවුම<small>ප්‍රශ්න 5 · මිනිත්තු 2යි</small></button>
+          </div>
+
+          <div class="sec-title col">📋 අද කරන්න</div>
+          <div class="col hcards">
+            <div class="hcard daily" id="hc-daily"></div>
+            <div class="hcard review" id="hc-review"></div>
+            <div class="hcard weak" id="hc-weak"></div>
+          </div>
+          <button id="btn-resume" class="home-secondary" onclick="resumeLast()"></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PROFILE (Me) -->
+    <div id="view-profile" class="page-view dark-view">
+      <div class="home-content">
+        <div class="user-chip" style="margin-bottom:18px;">
             <span id="u-avatar"></span>
             <div style="min-width:0;"><span class="uname" id="u-name"></span><span class="sync" id="u-sync"></span></div>
             <button class="signout" onclick="signOut()">ඉවත් වන්න</button>
           </div>
-          <div class="greet" id="greet"></div>
-
-          <div class="col">
+        <div class="col">
             <div class="lvl-card">
               <div class="lvl-top">
                 <span class="lvl-badge" id="lv-num">1</span>
@@ -470,19 +557,7 @@
               <div class="goal-txt"><span id="goal-txt">අද ප්‍රශ්න 0/5</span><span class="hint" id="goal-hint"></span></div>
               <div class="week" id="week"></div>
             </div>
-          </div>
-
-          <button class="home-start-btn" onclick="startQuick()">▶ ඉක්මන් රවුම<small>ප්‍රශ්න 5 · මිනිත්තු 2යි</small></button>
-          <button class="home-ghost-btn" onclick="goToUnits()">📚 ඒකකයක් තෝරා අභ්‍යාස කරන්න</button>
-          <button id="btn-resume" class="home-secondary" onclick="resumeLast()"></button>
-
-          <div class="col hcards">
-            <div class="hcard daily" id="hc-daily"></div>
-            <div class="hcard review" id="hc-review"></div>
-            <div class="hcard weak" id="hc-weak"></div>
-            <div class="hcard league" id="hc-league" onclick="openLeague()"></div>
-          </div>
-
+        </div>
           <div class="home-stats">
             <div class="stat-chip"><b id="st-done">0</b><small>කළ ප්‍රශ්න</small></div>
             <div class="stat-chip"><b id="st-acc">–</b><small>නිවැරදි %</small></div>
@@ -491,6 +566,8 @@
           <div class="col badge-strip" onclick="openBadges()">
             <span class="icons" id="badge-icons"></span><span class="cnt" id="badge-count"></span>
           </div>
+        <div class="col set-row">
+          <button id="tg-sound2" class="toggle-chip dark" onclick="toggleSetting('sound')"><span class="dot"></span>🔊 ශබ්ද</button>
         </div>
       </div>
     </div>
@@ -592,6 +669,14 @@
       <p class="lg-note">ප්‍රශ්න කර XP එකතු කර ඉහළට යන්න! ලීගය සෑම සඳුදාම අලුතින් අරඹයි.<br>ඔබේ මුල් නම සහ වාසගමේ මුල් අකුර පමණක් අනිත් අයට පෙනේ.</p>
       <button class="action-btn gold" style="margin-top:16px;" onclick="startQuick()">⚡ XP එකතු කරන්න</button>
     </div>
+
+    <!-- BOTTOM TABS -->
+    <nav class="tabbar" id="tabbar" style="display:none;">
+      <button data-tab="view-home" onclick="goToHome()"><span>🏠</span>මුල් පිටුව</button>
+      <button data-tab="view-units" onclick="goToUnits()"><span>📚</span>ඒකක</button>
+      <button data-tab="view-league" onclick="openLeague()"><span>🏆</span>ලීගය</button>
+      <button data-tab="view-profile" onclick="openProfile()"><span>👤</span>මම</button>
+    </nav>
   </div>
 
   <!-- BADGES -->
@@ -975,13 +1060,16 @@
       document.getElementById('view-home').classList.toggle('signed-out', !signed);
       document.getElementById('auth-panel').style.display = signed ? 'none' : 'flex';
       document.getElementById('signed-area').style.display = signed ? 'flex' : 'none';
+      switchView(currentScreen);
       if (!signed) { renderGoogleButton(); return; }
-      const av = document.getElementById('u-avatar'); av.innerHTML = '';
-      if (session.picture && /^https:\/\/[a-z0-9.-]+\.googleusercontent\.com\//i.test(session.picture)) {
-        const img = document.createElement('img'); img.src = session.picture; img.alt = ''; img.referrerPolicy = 'no-referrer'; av.appendChild(img);
-      } else {
-        const d = document.createElement('div'); d.className = 'avatar'; d.textContent = (session.name || '?').charAt(0).toUpperCase(); av.appendChild(d);
-      }
+      ['u-avatar', 'u-avatar-h'].forEach(id => {
+        const av = document.getElementById(id); av.innerHTML = '';
+        if (session.picture && /^https:\/\/[a-z0-9.-]+\.googleusercontent\.com\//i.test(session.picture)) {
+          const img = document.createElement('img'); img.src = session.picture; img.alt = ''; img.referrerPolicy = 'no-referrer'; av.appendChild(img);
+        } else {
+          const d = document.createElement('div'); d.className = 'avatar'; d.textContent = (session.name || '?').charAt(0).toUpperCase(); av.appendChild(d);
+        }
+      });
       document.getElementById('u-name').textContent = session.name;
       setSync(syncState);
       renderHomeStats();
@@ -1034,15 +1122,33 @@
     }
 
     // ---------- home ----------
-    function greeting() {
-      const h = new Date().getHours(), n = (session.name || '').split(' ')[0];
-      const g = h < 12 ? 'සුබ උදෑසනක්' : h < 17 ? 'සුබ දහවලක්' : 'සුබ සන්ධ්‍යාවක්';
-      const left = DAILY_GOAL - todayCount();
-      return `${g}, ${n}! ` + (left > 0 ? `අද ඉලක්කයට තව ප්‍රශ්න ${left}යි 💪` : 'අද ඉලක්කය සපුරලා! 🎉');
+    function renderHero() {
+      const n = todayCount(), s = dayStreak(), L = levelInfo(prog.xp), h = new Date().getHours();
+      document.getElementById('greet-time').textContent = h < 12 ? 'සුබ උදෑසනක් 👋' : h < 17 ? 'සුබ දහවලක් 👋' : 'සුබ සන්ධ්‍යාවක් 👋';
+      document.getElementById('hi-name').textContent = (session.name || '').split(' ')[0];
+      const cs = document.getElementById('chip-streak');
+      cs.textContent = `🔥 ${s}`; cs.classList.toggle('lit', n >= DAILY_GOAL);
+      document.getElementById('chip-xp').textContent = `⚡ ${prog.xp}`;
+      document.getElementById('goal-ring').style.strokeDashoffset = 327 * (1 - Math.min(n, DAILY_GOAL) / DAILY_GOAL);
+      document.getElementById('hero-count').textContent = `${Math.min(n, DAILY_GOAL)}/${DAILY_GOAL}`;
+      document.getElementById('hero-flame').classList.toggle('lit', n >= DAILY_GOAL);
+      document.getElementById('hero-title').textContent = n >= DAILY_GOAL ? 'අද ඉලක්කය සපුරා ඇත! 🎉' : 'අද ඉලක්කය';
+      document.getElementById('hero-hint').textContent =
+        n >= DAILY_GOAL ? `දින ${s} streak 🔥 තවත් රවුමක් කර XP එකතු කරන්න` :
+        s > 0 ? `ඔබේ දින ${s} streak එක රැකීමට තව ප්‍රශ්න ${DAILY_GOAL - n}යි` : `ප්‍රශ්න ${DAILY_GOAL - n}ක් කර අද streak එක අරඹන්න`;
+      document.getElementById('hero-lv').textContent = `Lv ${L.lv} · ${L.title} · ඊළඟට ${L.need - L.into} XP`;
+    }
+    function openProfile() {
+      if (!session) { goToHome(); return; }
+      stopTimer();
+      document.getElementById('main-header').style.display = 'none';
+      switchView('view-profile');
+      renderHomeStats();
+      window.scrollTo({ top: 0 });
     }
     function renderHomeStats() {
       if (!prog || !session) return;
-      document.getElementById('greet').textContent = greeting();
+      renderHero();
       // level
       const L = levelInfo(prog.xp);
       document.getElementById('lv-num').textContent = L.lv;
@@ -1121,7 +1227,6 @@
         wc.onclick = () => startTopic(w.unit, w.sub, 5, 'quick');
         wc.innerHTML = `<span class="ic">📈</span><div><b>${esc(w.sub)}</b><small>ඔබේ දුර්වලම මාතෘකාව (${Math.round(w.acc * 100)}%) · ප්‍රශ්න 5ක් කර ශක්තිමත් කරන්න</small></div><span class="cta">වැඩි කරමු</span>`;
       } else wc.innerHTML = '';
-      renderLeagueCard();
     }
 
     // ---------- league ----------
@@ -1133,16 +1238,6 @@
         .then(r => { if (r && r.ok) { leagueCache = r; leagueAt = Date.now(); } else if (r && r.error === 'auth') expireSession(); return leagueCache; })
         .catch(() => leagueCache);
     }
-    function renderLeagueCard() {
-      const lc = document.getElementById('hc-league');
-      const wx = weekXp();
-      const L = leagueCache;
-      const rankTxt = L && L.myRank ? `ඔබ #${L.myRank} / ${L.total}` : 'ලීගයට එක්වන්න';
-      lc.innerHTML = `<span class="ic">🏆</span><div><b>සතියේ ලීගය · ${rankTxt}</b><small>මෙම සතියේ ඔබේ XP: ${wx}${L && L.top && L.top[0] && !L.top[0].you ? ` · #1 ${esc(L.top[0].n)} (${L.top[0].xp})` : ''}</small></div><span class="cta">බලන්න</span>`;
-      if (!L || Date.now() - leagueAt > 60000) loadLeague().then(r => { if (r && currentScreen === 'view-home' && document.getElementById('hc-league')) renderLeagueCardOnce(); });
-    }
-    let leagueRenderGuard = 0;
-    function renderLeagueCardOnce() { if (Date.now() - leagueRenderGuard < 2000) return; leagueRenderGuard = Date.now(); renderLeagueCard(); }
     function openLeague() {
       document.getElementById('main-header').style.display = 'flex';
       document.getElementById('top-title').innerText = '🏆 සතියේ ලීගය';
@@ -1185,7 +1280,7 @@
       if (currentScreen === 'view-quiz' || currentScreen === 'view-results') {
         if (roundMode === 'normal') backToSubtopics(); else goToHome();
       } else if (currentScreen === 'view-subtopics') goToUnits();
-      else if (currentScreen === 'view-units' || currentScreen === 'view-league') goToHome();
+      else if (currentScreen === 'view-units' || currentScreen === 'view-league' || currentScreen === 'view-profile') goToHome();
     }
     function resumeLast() {
       const last = prog && prog.last; if (!last) return;
@@ -1307,7 +1402,7 @@
     function setLen(n) { settings.len = n; store.set('settings', settings); paintLen(); toast(n ? `රවුමකට ප්‍රශ්න ${n}යි` : 'සියලුම ප්‍රශ්න එක රවුමක'); }
     function paintLen() { document.querySelectorAll('.len-chip').forEach(b => b.classList.toggle('on', Number(b.dataset.len) === settings.len)); }
     function toggleSetting(k) { settings[k] = !settings[k]; store.set('settings', settings); paintToggles(); toast(settings.sound ? 'ශබ්ද සක්‍රියයි' : 'ශබ්ද නිහඬයි'); }
-    function paintToggles() { document.getElementById('tg-sound').classList.toggle('on', settings.sound); }
+    function paintToggles() { ['tg-sound', 'tg-sound2'].forEach(id => document.getElementById(id).classList.toggle('on', settings.sound)); }
 
     // ---------- starting rounds ----------
     function fetchQuestions(unit, subtopic) {
@@ -1624,6 +1719,14 @@
       currentScreen = viewId;
       document.querySelectorAll('.page-view').forEach(p => p.classList.remove('active-view'));
       document.getElementById(viewId).classList.add('active-view');
+      const showTabs = !!session && ['view-home', 'view-units', 'view-subtopics', 'view-league', 'view-profile'].includes(viewId);
+      document.getElementById('tabbar').style.display = showTabs ? 'flex' : 'none';
+      document.querySelector('.app-card').classList.toggle('has-tabs', showTabs);
+      const topTab = showTabs && viewId !== 'view-subtopics';
+      document.getElementById('btn-back-nav').style.visibility = topTab ? 'hidden' : '';
+      document.querySelector('header .nav-btn:last-child').style.visibility = showTabs ? 'hidden' : '';
+      const active = viewId === 'view-subtopics' ? 'view-units' : viewId;
+      document.querySelectorAll('.tabbar button').forEach(b => b.classList.toggle('on', b.dataset.tab === active));
     }
     window.addEventListener('popstate', () => { if (anyModalOpen() || currentScreen !== 'view-home') { handleBackNavigation(); history.pushState(null, ''); } });
     history.pushState(null, '');
